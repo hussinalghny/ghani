@@ -34,9 +34,10 @@ class AccountController extends Controller
         $user = $request->user();
         $data = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:80'],
+            'name_en' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z][A-Za-z .\'-]*$/'],
             'email' => ['nullable', 'email', 'max:120', Rule::unique('users')->ignore($user->id)],
             'city' => ['nullable', 'string', 'max:40'],
-        ], [], ['name' => 'الاسم', 'email' => 'البريد', 'city' => 'المحافظة']);
+        ], ['name_en.regex' => 'اكتب الاسم بالحروف الإنكليزية فقط.'], ['name' => 'الاسم', 'name_en' => 'الاسم بالإنكليزي', 'email' => 'البريد', 'city' => 'المحافظة']);
         $user->update($data);
 
         return back()->with('success', 'تم حفظ معلوماتك.');

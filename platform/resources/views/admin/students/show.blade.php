@@ -80,6 +80,7 @@
             @csrf @method('PUT')
             <h2>الحساب</h2>
             <div class="field"><label for="u_name">الاسم</label><input class="input" id="u_name" name="name" value="{{ $user->name }}" required></div>
+            <div class="field"><label for="u_name_en">الاسم بالإنكليزي (للشهادة)</label><input class="input ltr" id="u_name_en" name="name_en" dir="ltr" value="{{ $user->name_en }}"></div>
             <div class="field"><label for="u_phone">الهاتف</label><input class="input" id="u_phone" name="phone" dir="ltr" value="{{ $user->phone }}" required></div>
             @if ($admin)
             <div class="field"><label for="u_role">النوع</label><select class="input" id="u_role" name="role">@foreach ($roles as $k => $v)<option value="{{ $k }}" @selected($user->role === $k)>{{ $v }}</option>@endforeach</select></div>

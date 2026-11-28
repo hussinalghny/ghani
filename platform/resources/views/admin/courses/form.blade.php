@@ -17,6 +17,8 @@
             <h2>المعلومات</h2>
             <div class="form-grid">
                 <div class="field full"><label for="title">عنوان الكورس</label><input class="input" id="title" name="title" value="{{ old('title', $course->title) }}" required></div>
+                <div class="field"><label for="title_en">العنوان بالإنكليزي (للشهادة)</label><input class="input ltr" id="title_en" name="title_en" dir="ltr" value="{{ old('title_en', $course->title_en) }}" placeholder="Smart Defense"></div>
+                <div class="field"><label for="cert_hours">ساعات الشهادة</label><input class="input ltr" id="cert_hours" name="cert_hours" type="number" min="1" dir="ltr" value="{{ old('cert_hours', $course->cert_hours) }}" placeholder="مثلا 24"><span class="help">فارغ = تنحسب من مدة الفيديوهات.</span></div>
                 <div class="field full"><label for="subtitle">سطر تعريفي</label><input class="input" id="subtitle" name="subtitle" value="{{ old('subtitle', $course->subtitle) }}" placeholder="تعلم حماية الأنظمة بالذكاء الاصطناعي خلال 4 أسابيع."></div>
                 <div class="field"><label for="category_id">القسم</label><select class="input" id="category_id" name="category_id" @disabled(! $isAdmin) required>@foreach ($categories as $id => $n)<option value="{{ $id }}" @selected(old('category_id', $course->category_id) == $id)>{{ $n }}</option>@endforeach</select></div>
                 <div class="field"><label for="instructor_id">المدرب</label><select class="input" id="instructor_id" name="instructor_id" @disabled(! $isAdmin)><option value="">—</option>@foreach ($instructors as $id => $n)<option value="{{ $id }}" @selected(old('instructor_id', $course->instructor_id) == $id)>{{ $n }}</option>@endforeach</select></div>

@@ -14,6 +14,7 @@
             <form method="POST" action="{{ route('account.update') }}">
                 @csrf @method('PUT')
                 <div class="field"><label for="name">الاسم الكامل</label><input class="input" id="name" name="name" value="{{ old('name', $user->name) }}" required><span class="help">يظهر على الشهادات وعلى العلامة المائية بالفيديو.</span></div>
+                <div class="field"><label for="name_en">الاسم بالإنكليزي (للشهادة)</label><input class="input ltr" id="name_en" name="name_en" dir="ltr" value="{{ old('name_en', $user->name_en) }}" placeholder="Ahmed Ali Hassan" autocomplete="off"><span class="help">يطلع تحت اسمك العربي بالشهادة. إذا تتركه فارغ، الشهادة تطلع بالعربي بس.</span></div>
                 <div class="grid grid-2" style="gap:0 16px">
                     <div class="field"><label for="phone">رقم الهاتف</label><input class="input" id="phone" value="{{ $user->phone }}" dir="ltr" disabled><span class="help">لتغيير الرقم راسل الدعم.</span></div>
                     <div class="field"><label for="city">المحافظة</label><input class="input" id="city" name="city" value="{{ old('city', $user->city) }}"></div>

@@ -115,6 +115,12 @@ class Course extends Model
         return array_values(array_filter(array_map('trim', preg_split('/\r?\n/', (string) $this->outcomes))));
     }
 
+    /** ساعات الشهادة: اللي تكتبها الإدارة، أو مدة الفيديوهات مقربة لفوك */
+    public function certHours(): int
+    {
+        return $this->cert_hours ?: max(1, (int) ceil($this->totalDuration() / 3600));
+    }
+
     public function totalDuration(): int
     {
         return (int) $this->lessons()->sum('duration');

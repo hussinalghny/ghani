@@ -93,6 +93,8 @@ class CourseController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
+            'title_en' => ['nullable', 'string', 'max:150'],
+            'cert_hours' => ['nullable', 'integer', 'min:1', 'max:2000'],
             'slug' => ['nullable', 'string', 'max:150', 'alpha_dash', Rule::unique('courses')->ignore($course?->id)],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'category_id' => ['required', 'exists:categories,id'],

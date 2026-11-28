@@ -79,6 +79,7 @@ class StudentController extends Controller
         $request->merge(['phone' => normalize_phone($request->input('phone'))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
+            'name_en' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z][A-Za-z .\'-]*$/'],
             'phone' => ['required', 'regex:/^07[3-9]\d{8}$/', Rule::unique('users')->ignore($user->id)],
             'role' => ['required', Rule::in(array_keys(self::ROLES))],
             'reseller_discount' => ['nullable', 'integer', 'min:0', 'max:60'],
@@ -89,7 +90,7 @@ class StudentController extends Controller
             return back()->with('error', 'لا يمكنك إزالة صلاحية المدير عن نفسك.');
         }
 
-        $user->fill(['name' => $data['name'], 'phone' => $data['phone']]);
+        $user->fill(['name' => $data['name'], 'name_en' => $data['name_en'] ?? null, 'phone' => $data['phone']]);
         if (! empty($data['password'])) {
             $user->password = $data['password'];
             $user->tokens()->delete();
