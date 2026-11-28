@@ -75,7 +75,7 @@
             <tbody>
             @forelse ($recent as $l)
                 <tr>
-                    <td class="tiny ltr">{{ $l['at']->format('Y/m/d H:i') }}</td>
+                    <td class="tiny ltr">{{ $l['at']->copy()->setTimezone('Asia/Baghdad')->format('Y/m/d H:i') }}</td>
                     <td>{{ $l['name'] }}</td>
                     <td class="ltr">{{ $l['phone'] }}</td>
                     <td>{{ $l['item'] }} <span class="badge">{{ $l['kind'] }}</span></td>

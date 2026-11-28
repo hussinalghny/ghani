@@ -20,8 +20,9 @@ class ReportController extends Controller
     private function range(Request $request): array
     {
         $tz = self::TZ;
-        $from = rescue(fn () => CarbonImmutable::parse($request->query('from'), $tz)->startOfDay(), null, false) ?? CarbonImmutable::now($tz)->startOfMonth();
-        $to = rescue(fn () => CarbonImmutable::parse($request->query('to'), $tz)->endOfDay(), null, false) ?? CarbonImmutable::now($tz)->endOfDay();
+        $parse = fn ($v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? rescue(fn () => CarbonImmutable::createFromFormat('!Y-m-d', $v, $tz), null, false) : null;
+        $from = $parse($request->query('from'))?->startOfDay() ?? CarbonImmutable::now($tz)->startOfMonth();
+        $to = $parse($request->query('to'))?->endOfDay() ?? CarbonImmutable::now($tz)->endOfDay();
         if ($to->lt($from)) {
             [$from, $to] = [$to->startOfDay(), $from->endOfDay()];
         }
@@ -32,9 +33,18 @@ class ReportController extends Controller
         return [$from, $to];
     }
 
+    /** حدود الفترة بتوقيت قاعدة البيانات (توقيت التطبيق) */
+    private function db(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $app = config('app.timezone');
+
+        return [$from->setTimezone($app), $to->setTimezone($app)];
+    }
+
     /** سطور المبيعات: كل اشتراك مدفوع وكل مقعد مؤكد */
     private function lines(CarbonImmutable $from, CarbonImmutable $to)
     {
+        [$from, $to] = $this->db($from, $to);
         $courses = Enrollment::with(['user:id,name,phone', 'course:id,title', 'discountCode:id,code'])
             ->whereBetween('created_at', [$from, $to])->where('price_paid', '>', 0)->get()
             ->map(fn ($e) => [
@@ -58,14 +68,14 @@ class ReportController extends Controller
         [$from, $to] = $this->range($request);
         $lines = $this->lines($from, $to);
 
-        $orders = PaymentOrder::where('status', 'paid')->whereBetween('paid_at', [$from, $to])->get(['method', 'amount', 'paid_by']);
+        $orders = PaymentOrder::where('status', 'paid')->whereBetween('paid_at', $this->db($from, $to))->get(['method', 'amount', 'paid_by']);
         $methods = PaymentService::methods();
         $byMethod = $orders->groupBy('method')->map(fn ($g, $m) => [
             'label' => $methods[$m]['label'] ?? $m, 'count' => $g->count(), 'sum' => (int) $g->sum('amount'),
             'auto' => $g->where('paid_by', 'auto')->count(),
         ])->sortByDesc('sum')->values();
 
-        $vouchers = Voucher::where('status', 'redeemed')->whereBetween('redeemed_at', [$from, $to]);
+        $vouchers = Voucher::where('status', 'redeemed')->whereBetween('redeemed_at', $this->db($from, $to));
         $stats = [
             'sales' => (int) $lines->sum('amount'),
             'count' => $lines->count(),
