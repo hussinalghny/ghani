@@ -47,6 +47,13 @@ jobs:
           done
           c=$(curl -s -o /tmp/out -w '%{http_code}' -X POST -H 'Accept: application/json' -H 'Content-Type: application/json' -H "Authorization: Bearer $T" -d '{"code":"AAAA-BBBB-CCCC"}' http://127.0.0.1:8000/api/v1/wallet/redeem); echo "$c redeem(invalid) $(cat /tmp/out)"
           [ "$c" = "422" ] || fail=1
+          # الكورس المجاني مفتوح لأي حساب بدون تسجيل من اللوحة
+          php artisan tinker --execute='$c=App\Models\Course::where("slug","smart-defense")->first()->replicate(); $c->slug="free-test"; $c->title="كورس مجاني"; $c->price=0; $c->sale_price=null; $c->is_published=true; $c->save(); $p=$c->replicate(); $p->slug="paid-test"; $p->price=30000; $p->save();' >/dev/null
+          curl -s -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/courses/free-test | grep -q '"is_enrolled":true' && echo "free course open" || { echo "free course closed"; fail=1; }
+          c=$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/courses/free-test/curriculum); echo "$c free curriculum"; [ "$c" = "200" ] || fail=1
+          R=$(php artisan tinker --execute='echo App\Models\Enrollment::whereHas("course",fn($q)=>$q->where("slug","free-test"))->value("source");' | tail -1); echo "free enrollment: $R"; [ "$R" = "free" ] || fail=1
+          curl -s -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/me/courses | grep -q 'free-test' && echo "free in my courses" || { echo "free not in my courses"; fail=1; }
+          curl -s -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/courses/paid-test | grep -q '"is_enrolled":false' || { echo "paid course opened"; fail=1; }
           # المحادثة مع الدعم
           C=$(curl -s -X POST -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/chats/support | php -r 'echo json_decode(stream_get_contents(STDIN))->data->id ?? "";')
           echo "support chat: $C"; [ -n "$C" ] || fail=1

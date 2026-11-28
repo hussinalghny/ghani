@@ -98,10 +98,29 @@ class User extends Authenticatable
             return true;
         }
 
+        // الكورسات المجانية المنشورة مفتوحة لأي حساب، بدون ما الإدارة تسجله
+        if ($course->is_published && $course->isFree()) {
+            return true;
+        }
+
+        return $this->isEnrolled($course);
+    }
+
+    /** مشترك فعلا (عنده تسجيل ساري) */
+    public function isEnrolled(Course $course): bool
+    {
         return $this->enrollments()
             ->where('course_id', $course->id)
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->exists();
+    }
+
+    /** أول ما يفتح درس أو منهج كورس مجاني ينسجل بيه، حتى يطلع بـ«كورساتي» وينحسب تقدمه وشهادته */
+    public function ensureFreeEnrollment(Course $course): void
+    {
+        if (! $this->isAdmin() && $course->is_published && $course->isFree() && ! $this->isEnrolled($course)) {
+            app(\App\Services\EnrollmentService::class)->enroll($this, $course, 'free');
+        }
     }
 
     public function watermarkText(): string

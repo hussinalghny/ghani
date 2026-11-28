@@ -18,7 +18,7 @@ class EnrollmentService
         if (! $course->is_published) {
             throw new AcademyException('هذا الكورس غير متاح حاليا.', 'unavailable');
         }
-        if ($user->hasAccessTo($course) && ! $user->isAdmin()) {
+        if ($user->isEnrolled($course) && ! $user->isAdmin()) {
             throw new AcademyException('أنت مشترك في هذا الكورس.', 'already_enrolled');
         }
 

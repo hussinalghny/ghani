@@ -43,6 +43,7 @@ class LearnController extends Controller
     {
         $user = $request->user();
         abort_unless($user->hasAccessTo($course), 403, 'اشترك بالكورس أولا.');
+        $user->ensureFreeEnrollment($course);
         $progress = LessonProgress::where('user_id', $user->id)->where('course_id', $course->id)->get()->keyBy('lesson_id');
 
         return response()->json([

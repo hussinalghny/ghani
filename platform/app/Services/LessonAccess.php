@@ -34,6 +34,7 @@ class LessonAccess
         if (! $user->hasAccessTo($course)) {
             throw new AcademyException('اشترك بالكورس حتى تفتح هذا الدرس.', 'not_enrolled', 403);
         }
+        $user->ensureFreeEnrollment($course);
     }
 
     /** حد أعلى لفتح الدروس بالساعة: يكشف السحب الآلي للفيديوهات */
