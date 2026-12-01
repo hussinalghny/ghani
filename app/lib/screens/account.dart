@@ -182,13 +182,13 @@ class AccountScreen extends StatelessWidget {
           leading: Icon(CupertinoIcons.lock_shield, color: C.accent),
           title: const Text('سياسة الخصوصية'),
           trailing: Icon(CupertinoIcons.chevron_left, size: 16, color: C.text3),
-          onTap: () => launchUrl(Uri.parse('$apiBase/privacy'), mode: LaunchMode.inAppBrowserView),
+          onTap: () => launchUrl(Uri.parse('$apiBase/privacy?app=1'), mode: LaunchMode.inAppBrowserView),
         ),
         ListTile(
           leading: Icon(CupertinoIcons.doc_text, color: C.accent),
           title: const Text('شروط الاستخدام'),
           trailing: Icon(CupertinoIcons.chevron_left, size: 16, color: C.text3),
-          onTap: () => launchUrl(Uri.parse('$apiBase/terms'), mode: LaunchMode.inAppBrowserView),
+          onTap: () => launchUrl(Uri.parse('$apiBase/terms?app=1'), mode: LaunchMode.inAppBrowserView),
         ),
       ]);
 
@@ -311,7 +311,7 @@ class AccountScreen extends StatelessWidget {
                   title: Text(c['course'] ?? ''),
                   subtitle: Text(c['code'] ?? '', textDirection: TextDirection.ltr, textAlign: TextAlign.end, style: TextStyle(color: C.text3)),
                   trailing: Icon(CupertinoIcons.chevron_left, size: 16, color: C.text3),
-                  onTap: () => launchUrl(Uri.parse(c['url']), mode: LaunchMode.externalApplication),
+                  onTap: () => launchUrl(Uri.parse(c['url']), mode: Api.storeBuild ? LaunchMode.inAppBrowserView : LaunchMode.externalApplication),
                 ),
             ]),
             _label('الأجهزة المربوطة (${devices.length}/${(r[1] as Map)['max_devices']})'),

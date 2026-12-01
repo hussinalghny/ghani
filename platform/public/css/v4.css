@@ -392,3 +392,7 @@ h1, h2, h3, h4 { font-weight: 700; }
 .u-code a { margin-inline-start: auto; color: inherit; text-decoration: underline; }
 .u-code-err { display: block; margin-top: 6px; color: #C0392B; font-size: 12.5px; }
 html.dark .u-code { background: rgba(46, 160, 100, .16); color: #8FE0B5; }
+
+/* صفحات تنفتح من داخل التطبيق (?app=1): بدون قوائم ولا روابط للموقع */
+.bare .nav, .bare .footer, .bare .tabbar, .bare .announce { display: none !important; }
+.bare { padding-bottom: 0 !important; }

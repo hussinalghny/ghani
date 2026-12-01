@@ -16,7 +16,7 @@
     @stack('head')
 </head>
 @php($user = auth()->user())
-<body class="{{ $user ? 'has-tabbar' : '' }} @yield('body_class')">
+<body class="{{ $user ? 'has-tabbar' : '' }} {{ request()->boolean('app') ? 'bare' : '' }} @yield('body_class')">
     @if (setting('announcement'))
         <div class="announce">{{ setting('announcement') }}</div>
     @endif

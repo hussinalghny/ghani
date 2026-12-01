@@ -69,6 +69,8 @@ class Api {
       'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',
       if (Platform.isWindows || Platform.isMacOS) 'X-Client': 'desktop',
+      // نسخة المتجر (Reader app): السيرفر يعرض المجاني + كورسات الطالب فقط
+      if (storeBuild) 'X-Store': 'reader',
     };
     http.Response r;
     try {

@@ -33,23 +33,43 @@ class CatalogController extends Controller
         ]);
     }
 
+    /**
+     * نسخة الآيفون من المتجر (Reader app): التطبيق يرسل X-Store: reader.
+     * تعرض الكورسات المجانية + الكورسات اللي الطالب مشترك بيها فعلا، وما تعرض أي كورس مدفوع ما يملكه.
+     */
+    public static function reader(Request $request): bool
+    {
+        return $request->header('X-Store') === 'reader';
+    }
+
+    /** الكورسات الظاهرة بنسخة الآيفون: المجانية + المملوكة */
+    private function readerScope($q, $user)
+    {
+        $owned = $user ? $user->enrollments()->where(fn ($w) => $w->whereNull('expires_at')->orWhere('expires_at', '>', now()))->pluck('course_id') : collect();
+
+        return $q->where(fn ($w) => $w->where('price', 0)->orWhere('sale_price', 0)->orWhereIn('id', $owned));
+    }
+
     /** الرئيسية بطلب واحد: الكتالوج محفوظ بالكاش 5 دقائق + «كمل التعلم» للمسجلين */
     public function home(Request $request)
     {
-        $catalog = cache()->remember('api.home', 300, function () use ($request) {
-            $base = fn () => Course::published()->with(['category', 'instructor'])->withCount(['lessons', 'enrollments']);
+        $reader = self::reader($request);
+        $user = auth('sanctum')->user();
+        $build = function () use ($request, $reader, $user) {
+            $base = fn () => ($reader ? $this->readerScope(Course::published(), $user) : Course::published())->with(['category', 'instructor'])->withCount(['lessons', 'enrollments']);
 
             return [
                 'featured' => CourseResource::collection($base()->where('is_featured', true)->orderBy('sort')->take(6)->get())->toArray($request),
                 // المثبتة أولا بترتيبها، وبعدها الأكثر تسجيلا
                 'popular' => CourseResource::collection($base()->orderByRaw('pin is null')->orderBy('pin')->orderByDesc('enrollments_count')->take(10)->get())->toArray($request),
                 'latest' => CourseResource::collection($base()->latest()->take(10)->get())->toArray($request),
-                'categories' => $this->categoryList()->values()->all(),
+                'categories' => $this->categoryList($reader)->values()->all(),
             ];
-        });
+        };
+        $catalog = $reader ? $build() : cache()->remember('api.home', 300, $build);
 
         $continue = null;
-        if ($user = auth('sanctum')->user()) {
+        if ($user) {
             $last = \App\Models\LessonProgress::where('user_id', $user->id)->latest('updated_at')->with('lesson:id,title,course_id', 'lesson.course')->first();
             if ($last?->lesson?->course && $user->hasAccessTo($last->lesson->course)) {
                 $course = $last->lesson->course->loadCount('lessons');
@@ -64,22 +84,23 @@ class CatalogController extends Controller
         return response()->json($catalog + ['continue' => $continue]);
     }
 
-    public function categories()
+    public function categories(Request $request)
     {
-        return response()->json(['data' => $this->categoryList()]);
+        return response()->json(['data' => $this->categoryList(self::reader($request))]);
     }
 
-    private function categoryList()
+    private function categoryList(bool $reader = false)
     {
         return Category::where('is_active', true)->orderBy('sort')
-            ->withCount(['courses' => fn ($q) => $q->where('is_published', true)])->get()
+            ->withCount(['courses' => fn ($q) => $q->where('is_published', true)->when($reader, fn ($w) => $w->where(fn ($f) => $f->where('price', 0)->orWhere('sale_price', 0)))])->get()
             ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug, 'icon' => $c->icon, 'description' => $c->description, 'courses_count' => $c->courses_count]);
     }
 
     public function courses(Request $request)
     {
         $q = trim((string) $request->query('q'));
-        $courses = Course::published()->with(['category', 'instructor'])->withCount('lessons')
+        $courses = (self::reader($request) ? $this->readerScope(Course::published(), auth('sanctum')->user()) : Course::published())
+            ->with(['category', 'instructor'])->withCount('lessons')
             ->when($request->query('category'), fn ($w, $slug) => $w->whereHas('category', fn ($c) => $c->where('slug', $slug)))
             ->when($q !== '', fn ($w) => $w->where('title', 'like', "%$q%"))
             ->orderByDesc('is_featured')->orderBy('sort')->latest()->paginate(20);
@@ -93,6 +114,8 @@ class CatalogController extends Controller
         $course->load(['category', 'instructor', 'sections.lessons'])->loadCount(['lessons', 'enrollments']);
         $user = auth('sanctum')->user();
         $enrolled = $user ? $user->hasAccessTo($course) : false;
+        // نسخة الآيفون: الكورس المدفوع اللي ما يملكه الطالب ما ينعرض أصلا
+        abort_if(self::reader($request) && ! $course->isFree() && ! ($user && ($user->isAdmin() || $user->isEnrolled($course))), 404, 'هذا الكورس غير متاح.');
         $mine = $user ? \App\Models\CourseReview::where('course_id', $course->id)->where('user_id', $user->id)->first() : null;
 
         return response()->json([

@@ -601,7 +601,7 @@ class _CourseScreenState extends State<CourseScreen> {
       child = FilledButton(onPressed: () => go(ctx, CurriculumScreen(slug: widget.slug, title: c['title'] ?? '')), child: const Text('كمل التعلم'));
     } else if (Api.storeBuild) {
       child = Api.i.loggedIn.value
-          ? Text('هذا الكورس غير مفعل لحسابك حاليا.', textAlign: TextAlign.center, style: TextStyle(color: C.text2))
+          ? Text('هذا الكورس غير متاح.', textAlign: TextAlign.center, style: TextStyle(color: C.text2))
           : FilledButton(
               onPressed: () async {
                 if (await ensureLogin(ctx)) setState(() => k = UniqueKey());

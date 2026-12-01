@@ -54,6 +54,16 @@ jobs:
           R=$(php artisan tinker --execute='echo App\Models\Enrollment::whereHas("course",fn($q)=>$q->where("slug","free-test"))->value("source");' | tail -1); echo "free enrollment: $R"; [ "$R" = "free" ] || fail=1
           curl -s -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/me/courses | grep -q 'free-test' && echo "free in my courses" || { echo "free not in my courses"; fail=1; }
           curl -s -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/courses/paid-test | grep -q '"is_enrolled":false' || { echo "paid course opened"; fail=1; }
+          # نسخة الآيفون (Reader app): المجاني + المملوك فقط
+          H='X-Store: reader'
+          curl -s -H "$H" http://127.0.0.1:8000/api/v1/home > /tmp/out; grep -q 'paid-test' /tmp/out && { echo "reader home shows paid"; fail=1; }; grep -q 'free-test' /tmp/out || { echo "reader home misses free"; fail=1; }
+          curl -s -H "$H" "http://127.0.0.1:8000/api/v1/courses?q=test" > /tmp/out; grep -q 'paid-test' /tmp/out && { echo "reader search shows paid"; fail=1; }
+          c=$(curl -s -o /dev/null -w '%{http_code}' -H "$H" -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/courses/paid-test); echo "$c reader paid course (not owned)"; [ "$c" = "404" ] || fail=1
+          c=$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' http://127.0.0.1:8000/api/v1/courses/paid-test); echo "$c normal paid course"; [ "$c" = "200" ] || fail=1
+          php artisan tinker --execute='$u=Laravel\Sanctum\PersonalAccessToken::findToken("'$T'")->tokenable; app(App\Services\EnrollmentService::class)->enroll($u, App\Models\Course::where("slug","paid-test")->first(), "admin");' >/dev/null
+          c=$(curl -s -o /dev/null -w '%{http_code}' -H "$H" -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/courses/paid-test); echo "$c reader paid course (owned)"; [ "$c" = "200" ] || fail=1
+          curl -s -H "$H" -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/home | grep -q 'paid-test' && echo "reader home shows owned" || { echo "reader home misses owned"; fail=1; }
+          curl -s "http://127.0.0.1:8000/privacy?app=1" | grep -q 'class=" bare\|class="has-tabbar bare\| bare ' && echo "bare legal ok" || { echo "bare legal missing"; fail=1; }
           # المحادثة مع الدعم
           C=$(curl -s -X POST -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/chats/support | php -r 'echo json_decode(stream_get_contents(STDIN))->data->id ?? "";')
           echo "support chat: $C"; [ -n "$C" ] || fail=1

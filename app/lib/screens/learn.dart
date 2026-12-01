@@ -74,7 +74,7 @@ class _MyCoursesScreenState extends State<MyCoursesScreen> {
                     title: Text(c['course'] ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(c['code'] ?? '', textDirection: TextDirection.ltr, textAlign: TextAlign.end, style: TextStyle(color: C.text3)),
                     trailing: Icon(CupertinoIcons.chevron_left, size: 16, color: C.text3),
-                    onTap: () => launchUrl(Uri.parse(c['url']), mode: LaunchMode.externalApplication),
+                    onTap: () => launchUrl(Uri.parse(c['url']), mode: Api.storeBuild ? LaunchMode.inAppBrowserView : LaunchMode.externalApplication),
                   ),
               ] else ...[
                 if (shown.isEmpty)
@@ -489,11 +489,13 @@ p.on('ready',function(){ if($start>10)p.setCurrentTime(${start - 3});
                   const Icon(CupertinoIcons.desktopcomputer, color: C.lavender, size: 34),
                   const SizedBox(height: 10),
                   Text(asMap(lesson?['playback'])['blocked_message'] ?? '', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, height: 1.7)),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: () => launchUrl(Uri.parse(asMap(lesson?['playback'])['download_url'] ?? '$apiBase/app'), mode: LaunchMode.externalApplication),
-                    child: const Text('تنزيل التطبيق'),
-                  ),
+                  if (!Api.storeBuild) ...[
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () => launchUrl(Uri.parse(asMap(lesson?['playback'])['download_url'] ?? '$apiBase/app'), mode: LaunchMode.externalApplication),
+                      child: const Text('تنزيل التطبيق'),
+                    ),
+                  ],
                 ]),
               ),
             ),
