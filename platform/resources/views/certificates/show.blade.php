@@ -44,7 +44,7 @@
 <body>
     <div class="verify no-print">
         <span class="badge badge-green" style="font-size:14px;padding:6px 14px">@include('partials.icon', ['n' => 'check-circle', 'class' => 'icon icon-sm']) شهادة موثقة صادرة من غني أكاديمي · <span class="ltr">{{ $certificate->code }}</span></span>
-        <button class="btn btn-primary btn-sm" onclick="window.print()">@include('partials.icon', ['n' => 'printer', 'class' => 'icon icon-sm']) طباعة / حفظ PDF</button>
+        <button class="btn btn-primary btn-sm" data-print>@include('partials.icon', ['n' => 'printer', 'class' => 'icon icon-sm']) طباعة / حفظ PDF</button>
     </div>
     <div class="cert-wrap">
         <div class="cert" role="img" aria-label="شهادة إتمام {{ $c->title }} باسم {{ $u->name }}">
@@ -70,5 +70,6 @@
         document.fonts ? document.fonts.ready.then(fit) : window.addEventListener('load', fit);
         window.addEventListener('resize', fit);
     </script>
+<script>document.addEventListener('click', function (e) { if (e.target.closest('[data-print]')) { e.preventDefault(); window.print(); } });</script>
 </body>
 </html>

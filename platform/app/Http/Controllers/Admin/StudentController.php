@@ -94,6 +94,7 @@ class StudentController extends Controller
         if (! empty($data['password'])) {
             $user->password = $data['password'];
             $user->tokens()->delete();
+            $user->web_epoch = (int) $user->web_epoch + 1; // يطلع من المتصفحات هم
             $user->web_session_id = null;
         }
         $user->forceFill([
@@ -145,6 +146,7 @@ class StudentController extends Controller
         $this->guardSupport($request, $user);
         $user->devices()->where('is_blocked', false)->delete();
         $user->tokens()->delete();
+        $user->endWebSessions();
         $user->forceFill(['web_session_id' => null])->save();
 
         return back()->with('success', 'تم تصفير الأجهزة. الطالب يقدر يسجل من جهاز جديد.');

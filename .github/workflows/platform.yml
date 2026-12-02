@@ -24,6 +24,7 @@ jobs:
       - name: Smoke test (sqlite)
         run: |
           cp .env.example .env
+          sed -i 's/^MAIL_MAILER=.*/MAIL_MAILER=log/' .env
           sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/; /^DB_DATABASE=/d; s/^SESSION_SECURE_COOKIE=.*/SESSION_SECURE_COOKIE=false/; s/^APP_DEBUG=.*/APP_DEBUG=true/; s|^APP_URL=.*|APP_URL=http://127.0.0.1:8000|' .env
           touch database/database.sqlite
           php artisan key:generate --force
@@ -64,6 +65,29 @@ jobs:
           c=$(curl -s -o /dev/null -w '%{http_code}' -H "$H" -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/courses/paid-test); echo "$c reader paid course (owned)"; [ "$c" = "200" ] || fail=1
           curl -s -H "$H" -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/home | grep -q 'paid-test' && echo "reader home shows owned" || { echo "reader home misses owned"; fail=1; }
           curl -s "http://127.0.0.1:8000/privacy?app=1" | grep -q 'class=" bare\|class="has-tabbar bare\| bare ' && echo "bare legal ok" || { echo "bare legal missing"; fail=1; }
+          # تقرير الفحص الأمني: الخروج يبطل الجلسة، CSP، الكاميرا، استعادة كلمة المرور
+          L=/tmp/lo.txt; rm -f $L
+          php artisan tinker --execute='$u=new App\Models\User; $u->forceFill(["name"=>"Sec","phone"=>"07799990001","email"=>"sec@example.com","password"=>Illuminate\Support\Facades\Hash::make("Sec@123456"),"role"=>"student"])->save();' >/dev/null
+          php artisan cache:clear >/dev/null 2>&1
+          t=$(curl -s -c $L -b $L http://127.0.0.1:8000/login | grep -o 'name="_token" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+          curl -s -o /dev/null -c $L -b $L -X POST -d "_token=$t&phone=07799990001&password=Sec@123456" http://127.0.0.1:8000/login
+          cp $L /tmp/lo-old.txt
+          c=$(curl -s -o /dev/null -w '%{http_code}' -b /tmp/lo-old.txt http://127.0.0.1:8000/account); echo "$c account before logout"; [ "$c" = "200" ] || fail=1
+          x1=$(curl -s -c $L -b $L http://127.0.0.1:8000/account | grep -o 'name="csrf-token" content="[^"]*"'); x2=$(curl -s -c $L -b $L http://127.0.0.1:8000/account | grep -o 'name="csrf-token" content="[^"]*"'); [ -n "$x1" ] && [ "$x1" = "$x2" ] && echo "csrf token stable per session" || { echo "csrf token rotates"; fail=1; }
+          X=$(echo "$x1" | sed 's/.*content="//;s/"//')
+          curl -s -o /dev/null -c $L -b $L -X POST -d "_token=$X" http://127.0.0.1:8000/logout
+          c=$(curl -s -o /dev/null -w '%{http_code}' -b /tmp/lo-old.txt http://127.0.0.1:8000/account); echo "$c old cookie after logout"; [ "$c" = "302" ] || fail=1
+          php artisan tinker --execute='echo "epoch=".App\Models\User::where("phone","07799990001")->value("web_epoch");' | tail -1
+          H=$(curl -s -D - -o /tmp/out http://127.0.0.1:8000/login); echo "$H" | grep -i "content-security-policy" | grep -q "nonce-" && echo "csp ok" || { echo "csp missing"; fail=1; }
+          echo "$H" | grep -i "permissions-policy" | grep -q "camera=(self)" || { echo "camera blocked"; fail=1; }
+          N=$(echo "$H" | grep -i "content-security-policy" | grep -o "nonce-[^']*" | sed 's/nonce-//'); grep -q "<script nonce=\"$N\"" /tmp/out && echo "scripts have nonce" || { echo "scripts without nonce"; fail=1; }
+          grep -rnE ' on(click|change|submit|input|load|error)="' resources/views && { echo "inline handlers left"; fail=1; } || echo "no inline handlers"
+          c=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/forgot-password); echo "$c forgot page"; [ "$c" = "200" ] || fail=1
+          R=$(php artisan tinker --execute='$u=App\Models\User::where("phone","07799990001")->first(); echo Illuminate\Support\Facades\Password::broker()->createToken($u);' | tail -1)
+          t=$(curl -s -c $L -b $L "http://127.0.0.1:8000/reset-password/$R?email=sec@example.com" | grep -o 'name="_token" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+          c=$(curl -s -o /dev/null -w '%{redirect_url}' -c $L -b $L -X POST --data-urlencode "_token=$t" --data-urlencode "token=$R" --data-urlencode "email=sec@example.com" --data-urlencode "password=NewPass@2026" --data-urlencode "password_confirmation=NewPass@2026" http://127.0.0.1:8000/reset-password); echo "reset -> $c"; echo "$c" | grep -q '/login' || fail=1
+          php artisan tinker --execute='echo Illuminate\Support\Facades\Hash::check("NewPass@2026", App\Models\User::where("phone","07799990001")->value("password")) ? "new password works" : "reset failed";' | tail -1 | tee /tmp/r.txt; grep -q "works" /tmp/r.txt || fail=1
+          c=$(curl -s -o /dev/null -w '%{redirect_url}' -c $L -b $L -X POST --data-urlencode "_token=$t" --data-urlencode "token=$R" --data-urlencode "email=sec@example.com" --data-urlencode "password=Again@2026" --data-urlencode "password_confirmation=Again@2026" http://127.0.0.1:8000/reset-password); echo "reuse token -> $c"; echo "$c" | grep -q '/login' && fail=1 || true
           # المحادثة مع الدعم
           C=$(curl -s -X POST -H 'Accept: application/json' -H "Authorization: Bearer $T" http://127.0.0.1:8000/api/v1/chats/support | php -r 'echo json_decode(stream_get_contents(STDIN))->data->id ?? "";')
           echo "support chat: $C"; [ -n "$C" ] || fail=1

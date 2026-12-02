@@ -5,7 +5,7 @@
 @section('actions')
     @if (auth()->user()->isAdmin())
         <form method="GET" action="{{ route('teach') }}" class="row">
-            <select class="input" name="instructor" onchange="this.form.submit()" aria-label="المدرب" style="min-width:200px">
+            <select class="input" name="instructor" data-autosubmit aria-label="المدرب" style="min-width:200px">
                 @foreach (\App\Models\Instructor::orderBy('name')->get(['id', 'name']) as $i)<option value="{{ $i->id }}" @selected($instructor?->id === $i->id)>{{ $i->name }}</option>@endforeach
             </select>
         </form>

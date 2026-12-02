@@ -18,6 +18,8 @@ class EnsureSingleSession
             $kicked = null;
             if (! $user->is_active) {
                 $kicked = 'تم إيقاف حسابك. تواصل مع الدعم.';
+            } elseif ((int) $request->session()->get('auth_epoch', 0) !== (int) $user->web_epoch) {
+                $kicked = 'انتهت جلستك. سجل دخولك من جديد.';
             } elseif (setting('single_session') && ! $user->isAdmin()
                 && $user->web_session_id && $user->web_session_id !== $request->session()->getId()) {
                 $kicked = 'تم تسجيل الدخول لحسابك من جهاز آخر، فخرجنا من هذا الجهاز.';

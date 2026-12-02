@@ -11,6 +11,14 @@ use App\Http\Controllers\ResellerController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 
+// تقارير مخالفات CSP من المتصفحات: تنكتب بالسجل حتى نعرف إذا شي انكسر
+Route::post('/csp-report', function (Illuminate\Http\Request $request) {
+    $r = (array) (json_decode($request->getContent(), true)['csp-report'] ?? []);
+    Illuminate\Support\Facades\Log::warning('CSP', array_intersect_key($r, array_flip(['document-uri', 'violated-directive', 'blocked-uri', 'source-file', 'line-number'])));
+
+    return response()->noContent();
+})->middleware('throttle:30,1,csp');
+
 // ---------- الواجهة العامة ----------
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
@@ -40,6 +48,14 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:login');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+// نسيت كلمة المرور
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'send'])->name('password.email')->middleware('throttle:5,10,pwreset');
+    Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'update'])->name('password.update')->middleware('throttle:10,10,pwupdate');
+});
 
 // فيديو الدرس: رابط موقع مؤقت (للموقع والتطبيق)
 Route::get('/privacy', fn () => view('site.privacy'))->name('privacy');

@@ -75,6 +75,7 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->put('auth_epoch', (int) $user->web_epoch);
         $user->forceFill([
             'web_session_id' => $request->session()->getId(),
             'last_login_at' => now(),
@@ -97,7 +98,8 @@ class AuthController extends Controller
     {
         $user = $request->user();
         Auth::guard('web')->logout();
-        $user?->forceFill(['web_session_id' => null])->save();
+        // الجلسة تنحذف من السيرفر، والرقم يزيد حتى لو أحد محتفظ بالكوكي القديم ما يرجع يدخل بيه
+        $user?->endWebSessions();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

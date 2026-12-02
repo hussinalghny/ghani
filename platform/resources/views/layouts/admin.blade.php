@@ -53,7 +53,7 @@
     <main class="admin-main">
         <div class="admin-top">
             <div class="row">
-                <button class="btn btn-plain btn-sm admin-burger" type="button" onclick="document.getElementById('side').classList.toggle('open')" aria-label="القائمة">@include('partials.icon', ['n' => 'menu'])</button>
+                <button class="btn btn-plain btn-sm admin-burger" type="button" data-toggle-side aria-label="القائمة">@include('partials.icon', ['n' => 'menu'])</button>
                 <div>
                     <h1>@yield('heading')<span class="dot">.</span></h1>
                     @hasSection('sub')<div class="sub">@yield('sub')</div>@endif

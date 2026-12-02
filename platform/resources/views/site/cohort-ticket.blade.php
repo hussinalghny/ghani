@@ -29,7 +29,7 @@
     </div>
     <div class="row" style="justify-content:center;gap:10px;margin-top:18px">
         @if ($r->status === 'pending')<a class="btn btn-primary" href="{{ route('cohort.show', $r->cohort) }}#pay">كمل الدفع</a>@endif
-        <button class="btn btn-plain" type="button" onclick="window.print()">@include('partials.icon', ['n' => 'printer']) طباعة</button>
+        <button class="btn btn-plain" type="button" data-print>@include('partials.icon', ['n' => 'printer']) طباعة</button>
         <a class="btn btn-plain" href="{{ route('cohort.show', $r->cohort) }}">صفحة الكورس</a>
     </div>
 </div>

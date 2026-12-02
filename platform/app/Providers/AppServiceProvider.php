@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /** آخر migration بالكود. لما يتغير بعد رفع تحديث، الجداول تتحدث تلقائيا (بدون SSH) */
-    public const SCHEMA = '2026_11_29_000001';
+    public const SCHEMA = '2026_12_02_000001';
 
     private function autoMigrate(): void
     {
@@ -44,6 +44,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // رابط نسيت كلمة المرور: 30 دقيقة، وطلب وحد كل دقيقة لنفس الحساب
+        config(['auth.passwords.users.expire' => 30, 'auth.passwords.users.throttle' => 60]);
         $this->autoMigrate();
         if (! $this->app->runningInConsole()) {
             // نسخة احتياطية يومية بالخلفية بعد ما يوصل الرد للزائر

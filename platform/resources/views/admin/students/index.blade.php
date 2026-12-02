@@ -8,7 +8,7 @@
 <form class="toolbar" method="GET">
     <div class="search">@include('partials.icon', ['n' => 'search'])<input class="input" name="q" value="{{ request('q') }}" placeholder="الاسم أو رقم الهاتف"></div>
     @unless (auth()->user()->isSupport())
-    <select class="input" name="role" style="max-width:180px" onchange="this.form.submit()">
+    <select class="input" name="role" style="max-width:180px" data-autosubmit>
         <option value="">كل الحسابات</option>
         @foreach ($roles as $k => $v)<option value="{{ $k }}" @selected(request('role') === $k)>{{ $v }}</option>@endforeach
     </select>

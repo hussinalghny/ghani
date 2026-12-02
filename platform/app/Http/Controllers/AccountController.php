@@ -53,6 +53,11 @@ class AccountController extends Controller
 
         $user->update(['password' => $request->input('password')]);
         $user->tokens()->delete(); // يطلع من التطبيق بكل الأجهزة
+        // ويطلع من كل المتصفحات الثانية، ويبقى داخل بهذا المتصفح
+        $user->endWebSessions();
+        $request->session()->regenerate();
+        $request->session()->put('auth_epoch', (int) $user->web_epoch);
+        $user->forceFill(['web_session_id' => $request->session()->getId()])->save();
 
         return back()->with('success', 'تم تغيير كلمة المرور.');
     }

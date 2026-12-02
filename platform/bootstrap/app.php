@@ -28,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SecurityHeaders::class,
         ]);
         $middleware->encryptCookies(except: []);
+        $middleware->validateCsrfTokens(except: ['csp-report']);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('account'));
     })

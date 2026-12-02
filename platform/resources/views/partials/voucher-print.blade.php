@@ -28,7 +28,7 @@
 <body>
     <div class="bar">
         <strong>{{ $batch->name }} · <span dir="ltr">{{ $vouchers->count() }}</span> قسيمة فعالة</strong>
-        <button onclick="window.print()">طباعة</button>
+        <button data-print>طباعة</button>
     </div>
     <div class="sheet">
         @foreach ($vouchers as $v)
@@ -53,5 +53,6 @@
             </div>
         @endforeach
     </div>
+<script>document.addEventListener('click', function (e) { if (e.target.closest('[data-print]')) { e.preventDefault(); window.print(); } });</script>
 </body>
 </html>

@@ -75,8 +75,8 @@
     <div class="panel">
         <h2>ربط تطبيق غني باي</h2>
         <p class="small muted">نصب التطبيق على موبايل أندرويد عليه تطبيق المحفظة بنفس حسابك، وحط بيه هالمعلومتين:</p>
-        <div class="field"><label>رابط المنصة</label><input class="input" dir="ltr" readonly value="{{ url('/') }}" onclick="this.select()"></div>
-        <div class="field"><label>المفتاح السري</label><input class="input" dir="ltr" readonly value="{{ setting('pay_hook_secret') }}" onclick="this.select()"></div>
+        <div class="field"><label>رابط المنصة</label><input class="input" dir="ltr" readonly value="{{ url('/') }}" data-select></div>
+        <div class="field"><label>المفتاح السري</label><input class="input" dir="ltr" readonly value="{{ setting('pay_hook_secret') }}" data-select></div>
         <form method="POST" action="{{ route('admin.payments.settings') }}" data-confirm="تغيير المفتاح يوقف التطبيق لحد ما تحدثه. متأكد؟">
             @csrf
             @foreach (['pay_qi_number', 'pay_qi_name', 'pay_zaincash_number', 'pay_zaincash_name', 'pay_fastpay_number', 'pay_fastpay_name'] as $k)<input type="hidden" name="{{ $k }}" value="{{ setting($k) }}">@endforeach

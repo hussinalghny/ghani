@@ -41,6 +41,17 @@ class User extends Authenticatable
         return $this->role === 'instructor';
     }
 
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Notifications\ResetPasswordAr($token));
+    }
+
+    /** يبطل كل جلسات الويب المفتوحة لهذا الحساب (الخروج، تغيير كلمة المرور، تصفير الأجهزة) */
+    public function endWebSessions(): void
+    {
+        $this->forceFill(['web_epoch' => (int) $this->web_epoch + 1, 'web_session_id' => null])->save();
+    }
+
     public function isSupport(): bool
     {
         return $this->role === 'support';

@@ -22,7 +22,7 @@
             <button class="btn btn-primary btn-block" type="submit">دخول</button>
         </form>
         <p class="auth-alt">ما عندك حساب؟ <a href="{{ route('register') }}">أنشئ حسابك</a></p>
-        <p class="tiny" style="text-align:center;margin:12px 0 0">نسيت كلمة المرور؟ راسلنا على واتساب <a class="ltr" href="https://wa.me/964{{ ltrim(config('academy.whatsapp'), '0') }}">0776 663 7444</a></p>
+        <p class="tiny" style="text-align:center;margin:12px 0 0"><a href="{{ route('password.request') }}">نسيت كلمة المرور؟</a></p>
     </div>
 </div>
 @endsection

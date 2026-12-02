@@ -13,7 +13,7 @@
             <header>
                 <span class="handle" title="اسحب">@include('partials.icon', ['n' => 'drag'])</span>
                 <form method="POST" action="{{ route('admin.sections.update', $section) }}" style="flex:1;display:flex">@csrf @method('PUT')
-                    <input name="title" value="{{ $section->title }}" aria-label="اسم الفصل" onchange="this.form.submit()">
+                    <input name="title" value="{{ $section->title }}" aria-label="اسم الفصل" data-autosubmit>
                 </form>
                 <span class="tiny"><span class="ltr">{{ $section->lessons->count() }}</span> درس</span>
                 <a class="btn btn-primary btn-sm" href="{{ route('admin.lessons.create', [$course, 'section' => $section->id]) }}">@include('partials.icon', ['n' => 'plus', 'class' => 'icon icon-sm']) درس</a>

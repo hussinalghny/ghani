@@ -43,3 +43,22 @@
     });
   });
 })();
+
+// بدائل الـ onclick/onchange داخل الصفحات (سياسة CSP تمنع السكربت داخل الوسوم)
+(function () {
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target : null;
+    if (!t) return;
+    if (t.closest('[data-print]')) { e.preventDefault(); window.print(); }
+    var d = t.closest('[data-dismiss]'); if (d) d.parentElement.remove();
+    if (t.closest('[data-toggle-side]')) { var s = document.getElementById('side'); s && s.classList.toggle('open'); }
+    var sel = t.closest('[data-select]'); if (sel && sel.select) sel.select();
+  });
+  document.addEventListener('change', function (e) {
+    var a = e.target.closest && e.target.closest('[data-autosubmit]');
+    if (a && a.form) a.form.submit();
+  });
+  document.addEventListener('error', function (e) {
+    if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-hide-broken')) e.target.remove();
+  }, true);
+})();

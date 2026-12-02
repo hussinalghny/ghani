@@ -92,7 +92,7 @@
             <p>نزل تطبيق غني أكاديمي وكمل دروسك من الموبايل، أو تطبيق الكمبيوتر لمشاهدة المحاضرات بأعلى حماية.</p>
             <a class="btn u-btn-w btn-lg" href="{{ route('app') }}">@include('partials.icon', ['n' => 'download']) حمل التطبيق</a>
         </div>
-        <img src="{{ asset('img/logo-dark.png') }}" alt="" onerror="this.remove()">
+        <img src="{{ asset('img/logo-dark.png') }}" alt="" data-hide-broken>
     </div>
 </section>
 
