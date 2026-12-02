@@ -65,7 +65,7 @@
         @yield('content')
     </main>
 </div>
-<script src="{{ asset('js/app.js') }}?v=1" defer></script>
+<script src="{{ asset('js/app.js') }}?v={{ @filemtime(public_path('js/app.js')) }}" defer></script>
 @stack('scripts')
 </body>
 </html>

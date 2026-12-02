@@ -139,5 +139,5 @@
 
 @push('scripts')
 <script src="https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js"></script>
-<script src="{{ asset('js/player-guard.js') }}?v=1"></script>
+<script src="{{ asset('js/player-guard.js') }}?v={{ @filemtime(public_path('js/player-guard.js')) }}"></script>
 @endpush
